@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema de gestión de tareas y proyectos para Errecalde Distribución. Organiza tu equipo, nunca olvides una tarea importante.">
+  <meta name="theme-color" content="#1E90FF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="Errecalde - Sistema de Gestión">
+  <meta property="og:description" content="Organiza tu equipo, nunca olvides una tarea importante">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://errecalde.com.ar">
+  
+  <title>Errecalde Distribución - Sistema de Gestión</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="https://app.errecalde.com.ar/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="https://app.errecalde.com.ar/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="https://app.errecalde.com.ar/apple-touch-icon.png">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #1E90FF;
+      --primary-dark: #003366;
+      --secondary: #0EA5E9;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --dark: #1e293b;
+      --gray: #64748b;
+      --light: #f1f5f9;
+    }
+
+    body {
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 1rem;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-size: 1.2rem;
+      color: var(--gray);
+      margin-bottom: 4rem;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ============================================ */
+    /* ANIMATIONS                                   */
+    /* ============================================ */
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+      50% { box-shadow: 0 10px 40px rgba(30,144,255,0.4); }
+    }
+
+    @keyframes moveGrid {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(100px, 100px); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 10px); }
+    }
+
+    @keyframes scroll {
+      0% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, 20px); }
+    }
+
+    .fade-in-on-scroll {
+      opacity: 0;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .fade-in-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide-in-left {
+      opacity: 0;
+      transform: translateX(-50px);
+      transition: all 0.8s ease;
+    }
+
+    .slide-in-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .slide-in-right {
+      opacity: 0;
+      transform: translateX(50px);
+      transition: all 0.8s ease;
+    }
+
+    .slide-in-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .scale-in {
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all 0.6s ease;
+    }
+
+    .scale-in.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ============================================ */
+    /* HEADER STICKY                                */
+    /* ============================================ */
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transform: translateY(-100%);
+      transition: transform 0.3s ease;
+    }
+
+    .header.visible {
+      transform: translateY(0);
+    }
+
+    .header-logo {
+      height: 40px;
+    }
+
+    .header-cta {
+      padding: 0.6rem 1.5rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .header-cta:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 20px rgba(30,144,255,0.4);
+    }
+
+    /* ============================================ */
+    /* HERO SECTION                                 */
+    /* ============================================ */
+
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1E90FF 0%, #003366 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="white" stroke-width="0.5" opacity="0.1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+      opacity: 0.2;
+      animation: moveGrid 20s linear infinite;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    .logo-container {
+      margin: 0 auto 2rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .logo-container img {
+      max-width: 300px;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .hero .subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      opacity: 0.95;
+      font-weight: 400;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .cta-button {
+      display: inline-block;
+      padding: 1.2rem 3rem;
+      background: white;
+      color: var(--primary-dark);
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    }
+
+    .cta-button.secondary {
+      background: transparent;
+      border: 2px solid white;
+      color: white;
+      animation: none;
+    }
+
+    .cta-button.secondary:hover {
+      background: white;
+      color: var(--primary-dark);
+    }
+
+    .hero-features {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .hero-feature {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    .scroll-indicator span {
+      display: block;
+      width: 30px;
+      height: 50px;
+      border: 2px solid white;
+      border-radius: 25px;
+      position: relative;
+    }
+
+    .scroll-indicator span::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      animation: scroll 2s ease-in-out infinite;
+    }
+
+    /* ============================================ */
+    /* WHAT IS SECTION                              */
+    /* ============================================ */
+
+    .what-is {
+      padding: 5rem 2rem;
+      background: white;
+    }
+
+    .what-is-content {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .what-is-content p {
+      font-size: 1.2rem;
+      line-height: 1.8;
+      color: var(--gray);
+      margin-bottom: 1.5rem;
+    }
+
+    .what-is-content .highlight {
+      background: linear-gradient(135deg, rgba(30,144,255,0.1), rgba(0,51,102,0.1));
+      padding: 2rem;
+      border-radius: 15px;
+      border-left: 4px solid var(--primary);
+      margin-top: 2rem;
+    }
+
+    .what-is-content .highlight p {
+      font-weight: 600;
+      color: var(--primary-dark);
+      font-size: 1.3rem;
+      margin-bottom: 0;
+    }
+
+    /* ============================================ */
+    /* PROBLEM VS SOLUTION                          */
+    /* ============================================ */
+
+    .problem-solution {
+      padding: 5rem 2rem;
+      background: linear-gradient(135deg, rgba(239,68,68,0.05), rgba(239,68,68,0.02));
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 3rem;
+      margin-top: 3rem;
+    }
+
+    .comparison-card {
+      padding: 3rem 2rem;
+      border-radius: 20px;
+      position: relative;
+    }
+
+    .comparison-card.problem {
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border: 3px solid var(--danger);
+    }
+
+    .comparison-card.solution {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      border: 3px solid var(--success);
+    }
+
+    .comparison-badge {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.5rem 2rem;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: white;
+    }
+
+    .comparison-badge.problem { background: var(--danger); }
+    .comparison-badge.solution { background: var(--success); }
+
+    .comparison-card h3 {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .comparison-card.problem h3 { color: var(--danger); }
+    .comparison-card.solution h3 { color: var(--success); }
+
+    .comparison-list {
+      list-style: none;
+    }
+
+    .comparison-list li {
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .comparison-list li .icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .comparison-card.problem .icon { color: var(--danger); }
+    .comparison-card.solution .icon { color: var(--success); }
+
+    /* ============================================ */
+    /* HOW IT WORKS                                 */
+    /* ============================================ */
+
+    .how-it-works {
+      padding: 5rem 2rem;
+      background: white;
+    }
+
+    .workflow {
+      max-width: 1000px;
+      margin: 3rem auto;
+      position: relative;
+    }
+
+    .workflow::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+      transform: translateX(-50%);
+    }
+
+    .workflow-step {
+      position: relative;
+      margin-bottom: 4rem;
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+    }
+
+    .workflow-step:nth-child(even) {
+      flex-direction: row-reverse;
+    }
+
+    .workflow-step:nth-child(even) .step-content {
+      text-align: right;
+    }
+
+    .workflow-number {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.5rem;
+      box-shadow: 0 8px 16px rgba(30,144,255,0.3);
+      z-index: 2;
+    }
+
+    .step-content {
+      flex: 1;
+      background: var(--light);
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .step-content h3 {
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+      margin-bottom: 1rem;
+    }
+
+    .step-content p {
+      color: var(--gray);
+      line-height: 1.7;
+    }
+
+    .step-visual {
+      flex: 1;
+      height: 250px;
+      background: white;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    /* ============================================ */
+    /* FEATURES DETAILED                            */
+    /* ============================================ */
+
+    .features-detailed {
+      padding: 5rem 2rem;
+      background: linear-gradient(135deg, rgba(30,144,255,0.03), rgba(0,51,102,0.03));
+    }
+
+    .feature-detailed {
+      max-width: 1000px;
+      margin: 0 auto 4rem;
+      background: white;
+      border-radius: 20px;
+      padding: 3rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .feature-header {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 3px solid var(--primary);
+    }
+
+    .feature-icon-large {
+      font-size: 4rem;
+    }
+
+    .feature-header h3 {
+      font-size: 2rem;
+      color: var(--primary-dark);
+    }
+
+    .feature-description {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: var(--gray);
+      margin-bottom: 2rem;
+    }
+
+    .feature-example {
+      background: linear-gradient(135deg, rgba(30,144,255,0.05), rgba(0,51,102,0.05));
+      padding: 1.5rem;
+      border-radius: 12px;
+      border-left: 4px solid var(--success);
+    }
+
+    .feature-example-title {
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-example p {
+      color: var(--gray);
+      line-height: 1.7;
+      font-style: italic;
+    }
+
+    .feature-benefits {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .benefit-item {
+      padding: 1rem;
+      background: var(--light);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .benefit-item .icon {
+      font-size: 1.3rem;
+      color: var(--success);
+    }
+
+    /* ============================================ */
+    /* REAL SCENARIOS                               */
+    /* ============================================ */
+
+    .real-scenarios {
+      padding: 5rem 2rem;
+      background: white;
+    }
+
+    .scenario-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .scenario-card {
+      background: linear-gradient(135deg, var(--light), white);
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+    }
+
+    .scenario-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(30,144,255,0.15);
+    }
+
+    .scenario-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .scenario-card h3 {
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+      margin-bottom: 1rem;
+    }
+
+    .scenario-card p {
+      color: var(--gray);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .scenario-result {
+      background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(5,150,105,0.1));
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 3px solid var(--success);
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    /* ============================================ */
+    /* DAY COMPARISON                               */
+    /* ============================================ */
+
+    .day-comparison {
+      padding: 5rem 2rem;
+      background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+    }
+
+    .timeline {
+      max-width: 1100px;
+      margin: 3rem auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+
+    .timeline-column h3 {
+      font-size: 1.8rem;
+      margin-bottom: 2rem;
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+      color: white;
+    }
+
+    .timeline-column.without h3 {
+      background: linear-gradient(135deg, var(--danger), #dc2626);
+    }
+
+    .timeline-column.with h3 {
+      background: linear-gradient(135deg, var(--success), #059669);
+    }
+
+    .timeline-event {
+      padding: 1.5rem;
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      position: relative;
+    }
+
+    .timeline-event .time {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-event p {
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    .timeline-event .emotion {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 2rem;
+    }
+
+    /* ============================================ */
+    /* TASK EXAMPLE                                 */
+    /* ============================================ */
+
+    .task-example {
+      padding: 5rem 2rem;
+      background: white;
+    }
+
+    .example-comparison {
+      max-width: 1100px;
+      margin: 3rem auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+
+    .example-side {
+      padding: 3rem;
+      border-radius: 20px;
+      position: relative;
+    }
+
+    .example-side.bad {
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border: 3px solid var(--danger);
+    }
+
+    .example-side.good {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      border: 3px solid var(--success);
+    }
+
+    .example-badge {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.7rem 2rem;
+      border-radius: 50px;
+      font-weight: 800;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .example-side.bad .example-badge { background: var(--danger); }
+    .example-side.good .example-badge { background: var(--success); }
+
+    .example-side h3 {
+      font-size: 1.8rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .example-side.bad h3 { color: var(--danger); }
+    .example-side.good h3 { color: var(--success); }
+
+    .example-story {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      line-height: 1.8;
+      color: var(--gray);
+    }
+
+    .example-story p {
+      margin-bottom: 0.8rem;
+    }
+
+    .example-outcome {
+      background: rgba(255,255,255,0.7);
+      padding: 1.5rem;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .example-side.bad .example-outcome {
+      color: var(--danger);
+      border-left: 4px solid var(--danger);
+    }
+
+    .example-side.good .example-outcome {
+      color: var(--success);
+      border-left: 4px solid var(--success);
+    }
+
+    /* ============================================ */
+    /* INSTALLATION GUIDE                           */
+    /* ============================================ */
+
+    .install-guide {
+      padding: 5rem 2rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+    }
+
+    .install-guide .section-title,
+    .install-guide .section-subtitle {
+      color: white;
+    }
+
+    .app-url-box {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 15px;
+      padding: 2rem;
+      max-width: 600px;
+      margin: 0 auto 3rem;
+      text-align: center;
+    }
+
+    .app-url-box p {
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .app-url {
+      display: inline-block;
+      background: white;
+      color: var(--primary-dark);
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+
+    .app-url:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+
+    .platform-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .platform-tab {
+      padding: 0.8rem 2rem;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      color: white;
+    }
+
+    .platform-tab:hover { background: rgba(255,255,255,0.2); }
+    .platform-tab.active { background: white; color: var(--primary-dark); }
+
+    .platform-content { display: none; }
+    .platform-content.active { display: block; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .step {
+      background: white;
+      color: var(--dark);
+      padding: 2rem;
+      border-radius: 20px;
+      position: relative;
+    }
+
+    .step-number {
+      position: absolute;
+      top: -20px;
+      left: 20px;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.5rem;
+      box-shadow: 0 5px 15px rgba(30,144,255,0.3);
+    }
+
+    .step h3 {
+      margin-top: 1.5rem;
+      margin-bottom: 1rem;
+      color: var(--primary-dark);
+      font-size: 1.2rem;
+    }
+
+    .step p {
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    .step-image {
+      width: 100%;
+      height: 120px;
+      background: var(--light);
+      border-radius: 12px;
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+
+    /* ============================================ */
+    /* FAQ                                          */
+    /* ============================================ */
+
+    .faq {
+      padding: 5rem 2rem;
+      background: white;
+    }
+
+    .faq-list {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: var(--light);
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .faq-item:hover {
+      background: linear-gradient(135deg, rgba(30,144,255,0.1), rgba(0,51,102,0.1));
+    }
+
+    .faq-question {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-answer {
+      margin-top: 1rem;
+      color: var(--gray);
+      line-height: 1.6;
+      display: none;
+    }
+
+    .faq-item.active .faq-answer { display: block; }
+
+    .faq-toggle {
+      font-size: 1.5rem;
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.active .faq-toggle { transform: rotate(180deg); }
+
+    /* ============================================ */
+    /* CTA FINAL                                    */
+    /* ============================================ */
+
+    .cta-final {
+      padding: 5rem 2rem;
+      background: linear-gradient(135deg, var(--light), white);
+      text-align: center;
+    }
+
+    .cta-final h2 {
+      font-size: 2.5rem;
+      color: var(--primary-dark);
+      margin-bottom: 1rem;
+    }
+
+    .cta-final p {
+      font-size: 1.2rem;
+      color: var(--gray);
+      margin-bottom: 2rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-final .cta-button {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      font-size: 1.3rem;
+      padding: 1.5rem 4rem;
+    }
+
+    /* ============================================ */
+    /* FOOTER                                       */
+    /* ============================================ */
+
+    .footer {
+      padding: 3rem 2rem;
+      background: var(--primary-dark);
+      color: white;
+      text-align: center;
+    }
+
+    .footer-logo {
+      max-width: 200px;
+      margin: 0 auto 1rem;
+      opacity: 0.9;
+    }
+
+    .footer p {
+      opacity: 0.8;
+      margin: 0.5rem 0;
+    }
+
+    .footer-links {
+      margin-top: 2rem;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: white;
+      text-decoration: none;
+      opacity: 0.8;
+      transition: opacity 0.3s;
+    }
+
+    .footer-links a:hover { opacity: 1; }
+
+    /* ============================================ */
+    /* RESPONSIVE                                   */
+    /* ============================================ */
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2rem; }
+      .hero .subtitle { font-size: 1rem; }
+      .section-title { font-size: 2rem; }
+      .logo-container img { max-width: 200px; }
+
+      .comparison-grid,
+      .timeline,
+      .example-comparison {
+        grid-template-columns: 1fr;
+      }
+
+      .workflow-step {
+        flex-direction: column !important;
+      }
+
+      .workflow-step .step-content {
+        text-align: left !important;
+      }
+
+      .workflow::before { display: none; }
+
+      .workflow-number {
+        position: static;
+        transform: none;
+        margin: 0 auto 1rem;
+      }
+
+      .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .cta-button {
+        width: 100%;
+        max-width: 300px;
+        text-align: center;
+      }
+
+      .hero-features {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .header {
+        padding: 0.5rem 1rem;
+      }
+
+      .header-logo { height: 30px; }
+      .header-cta { padding: 0.5rem 1rem; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER STICKY -->
+  <header class="header" id="sticky-header">
+    <img src="logo-errecalde@2x.png" alt="Errecalde" class="header-logo">
+    <a href="https://app.errecalde.com.ar" class="header-cta">📱 Abrir App</a>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="logo-container">
+        <img src="logo-errecalde@2x.png" alt="Errecalde Distribución">
+      </div>
+      <h1>Nunca más olvides una tarea importante</h1>
+      <p class="subtitle">Sistema interno de gestión que organiza el trabajo y coordina al equipo en tiempo real</p>
+      <div class="cta-buttons">
+        <a href="https://app.errecalde.com.ar" class="cta-button">📱 Ir a la Aplicación</a>
+        <a href="#install" class="cta-button secondary">📲 Cómo Instalar</a>
+      </div>
+      <div class="hero-features">
+        <div class="hero-feature"><span>✅</span> Gratis</div>
+        <div class="hero-feature"><span>📱</span> Sin descargar de tiendas</div>
+        <div class="hero-feature"><span>🔄</span> Funciona sin internet</div>
+      </div>
+    </div>
+    <div class="scroll-indicator"><span></span></div>
+  </section>
+
+  <!-- WHAT IS -->
+  <section class="what-is">
+    <div class="container">
+      <h2 class="section-title fade-in-on-scroll">¿Qué es nuestro Sistema de Gestión?</h2>
+      <div class="what-is-content fade-in-on-scroll">
+        <p>Es nuestro <strong>asistente digital interno</strong> para coordinar tareas y proyectos. Imagínate tener visibilidad completa de qué está haciendo cada área, sin necesidad de reuniones constantes o mensajes perdidos.</p>
+        <p>No es solo una lista de tareas. Es un <strong>sistema completo</strong> que transforma cómo trabajamos: desde que se crea una tarea hasta que se completa, todo queda registrado, organizado y accesible desde cualquier dispositivo.</p>
+        <div class="highlight scale-in">
+          <p>💡 Como tener un coordinador que trabaja 24/7, mantiene todo organizado, y asegura que nada se olvide.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM VS SOLUTION -->
+  <section class="problem-solution">
+    <div class="container">
+      <h2 class="section-title fade-in-on-scroll">El Antes y el Después</h2>
+      <p class="section-subtitle fade-in-on-scroll">Todos hemos vivido el caos de trabajar sin un sistema organizado</p>
+      <div class="comparison-grid">
+        <div class="comparison-card problem slide-in-left">
+          <div class="comparison-badge problem">❌ SIN SISTEMA</div>
+          <h3>😰 Desorganización</h3>
+          <ul class="comparison-list">
+            <li><span class="icon">📝</span><div><strong>Información dispersa</strong><br>Notas en papeles, mensajes en múltiples grupos, emails perdidos</div></li>
+            <li><span class="icon">💬</span><div><strong>Comunicación caótica</strong><br>WhatsApp saturado donde la información importante se pierde</div></li>
+            <li><span class="icon">😵</span><div><strong>Falta de visibilidad</strong><br>No queda claro quién está trabajando en qué</div></li>
+            <li><span class="icon">⏰</span><div><strong>Tareas olvidadas</strong><br>Fechas límite que pasan desapercibidas</div></li>
+            <li><span class="icon">🤯</span><div><strong>Seguimiento manual</strong><br>Preguntar constantemente por el estado</div></li>
+            <li><span class="icon">📊</span><div><strong>Sin métricas</strong><br>Imposible saber la carga real de trabajo</div></li>
+          </ul>
+        </div>
+        <div class="comparison-card solution slide-in-right">
+          <div class="comparison-badge solution">✅ CON SISTEMA</div>
+          <h3>😎 Control y Claridad</h3>
+          <ul class="comparison-list">
+            <li><span class="icon">✅</span><div><strong>Todo centralizado</strong><br>Cada tarea con descripción, fecha, responsable y archivos</div></li>
+            <li><span class="icon">🔔</span><div><strong>Notificaciones inteligentes</strong><br>Solo te avisa lo relevante: asignaciones y recordatorios</div></li>
+            <li><span class="icon">👀</span><div><strong>Visibilidad total</strong><br>Progreso de cada tarea en tiempo real</div></li>
+            <li><span class="icon">⏰</span><div><strong>Recordatorios automáticos</strong><br>Aviso 24hs antes de cada vencimiento</div></li>
+            <li><span class="icon">🚀</span><div><strong>Comunicación eficiente</strong><br>Comentarios en cada tarea con historial</div></li>
+            <li><span class="icon">📈</span><div><strong>Reportes en tiempo real</strong><br>Gráficos de productividad y distribución</div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works">
+    <div class="container">
+      <h2 class="section-title fade-in-on-scroll">¿Cómo Funciona? (Paso a Paso)</h2>
+      <p class="section-subtitle fade-in-on-scroll">Tan simple que cualquier miembro del equipo lo aprende en minutos</p>
+      <div class="workflow">
+        <div class="workflow-step slide-in-left">
+          <div class="workflow-number">1</div>
+          <div class="step-content">
+            <h3>📝 Crear una Tarea</h3>
+            <p>Desde cualquier dispositivo, abrís la app y tocás "Nueva Tarea". Completás: <strong>Título</strong>, <strong>Descripción</strong>, <strong>Fecha límite</strong>, <strong>Horario</strong>, y podés adjuntar archivos.</p>
+          </div>
+          <div class="step-visual">📋</div>
+        </div>
+        <div class="workflow-step slide-in-right">
+          <div class="workflow-number">2</div>
+          <div class="step-content">
+            <h3>👤 Asignar Responsable</h3>
+            <p>Seleccionás quién se encargará. Esa persona recibe una <strong>notificación instantánea</strong>: "Nueva tarea asignada".</p>
+          </div>
+          <div class="step-visual">👥</div>
+        </div>
+        <div class="workflow-step slide-in-left">
+          <div class="workflow-number">3</div>
+          <div class="step-content">
+            <h3>🔔 Seguimiento Automático</h3>
+            <p>El sistema monitorea todo: <strong>24hs antes</strong> del vencimiento, avisa al responsable. El responsable actualiza el progreso.</p>
+          </div>
+          <div class="step-visual">🔔</div>
+        </div>
+        <div class="workflow-step slide-in-right">
+          <div class="workflow-number">4</div>
+          <div class="step-content">
+            <h3>💬 Colaboración Integrada</h3>
+            <p>Si hay dudas, se agregan <strong>comentarios en la misma tarea</strong>. Todo el historial queda registrado.</p>
+          </div>
+          <div class="step-visual">💬</div>
+        </div>
+        <div class="workflow-step slide-in-left">
+          <div class="workflow-number">5</div>
+          <div class="step-content">
+            <h3>✅ Completado y Registro</h3>
+            <p>Cuando está lista, se marca como completada. La tarea pasa a "Historial" pero <strong>nunca se borra</strong>.</p>
+          </div>
+          <div class="step-visual">✅</div>
+        </div>
+        <div class="workflow-step slide-in-right">
+          <div class="workflow-number">6</div>
+          <div class="step-content">
+            <h3>📊 Análisis y Mejora</h3>
+            <p>La sección "Reportes" muestra: <strong>tareas completadas</strong>, <strong>distribución de carga</strong>, <strong>áreas que necesitan apoyo</strong>.</p>
+          </div>
+          <div class="step-visual">📈</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-detailed">
+    <div class="container">
+      <h2 class="section-title fade-in-on-scroll">Funcionalidades Completas</h2>
+      <p class="section-subtitle fade-in-on-scroll">Un ecosistema completo para coordinar el trabajo del equipo</p>
+
+      <div class="feature-detailed scale-in">
+        <div class="feature-header">
+          <div class="feature-icon-large">✅</div>
+          <h3>Gestión de Tareas Detallada</h3>
+        </div>
+        <p class="feature-description">Cada tarea contiene: título, descripción, fecha límite, horario específico, prioridad, estado, área responsable, archivos adjuntos, y un historial completo de modificaciones.</p>
+        <div class="feature-example">
+          <div class="feature-example-title">💡 Ejemplo Práctico:</div>
+          <p>Se crea la tarea "Pedido Mayo - Proveedor XYZ", se adjunta el Excel con el stock, fecha límite 15 de mayo a las 10:00. El encargado revisa, realiza el pedido, y sube el comprobante. Todo en un mismo lugar.</p>
+        </div>
+        <div class="feature-benefits">
+          <div class="benefit-item"><span class="icon">✓</span><span>Información centralizada</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Historial auditable</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Archivos organizados</span></div>
+        </div>
+      </div>
+
+      <div class="feature-detailed scale-in">
+        <div class="feature-header">
+          <div class="feature-icon-large">👥</div>
+          <h3>Coordinación de Equipo</h3>
+        </div>
+        <p class="feature-description">Cada miembro ve sus tareas asignadas. Los supervisores ven las tareas de su área. Los gerentes tienen visibilidad completa. Roles: Master, Manager, Gerente, Supervisor, Operador.</p>
+        <div class="feature-example">
+          <div class="feature-example-title">💡 Ejemplo Práctico:</div>
+          <p>Un supervisor asigna tareas a 3 colaboradores. Cada uno abre la app y ve SOLO su lista. El supervisor ve las 3 tareas y sigue el progreso desde una sola pantalla.</p>
+        </div>
+        <div class="feature-benefits">
+          <div class="benefit-item"><span class="icon">✓</span><span>Visibilidad por rol</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Permisos configurables</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Actualización instantánea</span></div>
+        </div>
+      </div>
+
+      <div class="feature-detailed scale-in">
+        <div class="feature-header">
+          <div class="feature-icon-large">🔔</div>
+          <h3>Notificaciones Inteligentes</h3>
+        </div>
+        <p class="feature-description">Solo notificaciones relevantes: nueva tarea asignada, comentarios en tus tareas, recordatorios 24hs antes del vencimiento, completado de tareas que creaste.</p>
+        <div class="feature-example">
+          <div class="feature-example-title">💡 Ejemplo Práctico:</div>
+          <p>Hay un informe que vence mañana a las 17:00. El sistema envía notificación 24hs antes. Se completa a tiempo, el supervisor recibe notificación automáticamente.</p>
+        </div>
+        <div class="feature-benefits">
+          <div class="benefit-item"><span class="icon">✓</span><span>Sin saturación</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Personalizables</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>En tiempo real</span></div>
+        </div>
+      </div>
+
+      <div class="feature-detailed scale-in">
+        <div class="feature-header">
+          <div class="feature-icon-large">📱</div>
+          <h3>Acceso Multiplataforma (PWA)</h3>
+        </div>
+        <p class="feature-description">Funciona en celular (Android e iPhone), tablet y computadora. Se instala SIN necesidad de tiendas de apps. Disponible incluso SIN internet (modo offline).</p>
+        <div class="feature-example">
+          <div class="feature-example-title">💡 Ejemplo Práctico:</div>
+          <p>Un colaborador está en un área sin WiFi. Abre la app, ve sus tareas offline, completa una tarea, toma fotos. Al conectarse, sincroniza automáticamente.</p>
+        </div>
+        <div class="feature-benefits">
+          <div class="benefit-item"><span class="icon">✓</span><span>Funciona sin conexión</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Sincronización automática</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Mobile-first</span></div>
+        </div>
+      </div>
+
+      <div class="feature-detailed scale-in">
+        <div class="feature-header">
+          <div class="feature-icon-large">👤</div>
+          <h3>Tareas Personales</h3>
+        </div>
+        <p class="feature-description">Además de las tareas de trabajo, cada usuario puede crear <strong>tareas personales</strong> que solo él puede ver. Perfectas para recordatorios propios sin que nadie más las vea.</p>
+        <div class="feature-example">
+          <div class="feature-example-title">💡 Ejemplo Práctico:</div>
+          <p>Tenés que llamar al banco a las 14:00. Creás una tarea personal, con fecha de hoy y horario 14:00. Solo vos la ves, te llega el recordatorio, y cuando completás la llamada la marcás como hecha.</p>
+        </div>
+        <div class="feature-benefits">
+          <div class="benefit-item"><span class="icon">✓</span><span>Privacidad total</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Recordatorios propios</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Organización personal</span></div>
+        </div>
+      </div>
+
+      <div class="feature-detailed scale-in">
+        <div class="feature-header">
+          <div class="feature-icon-large">🔒</div>
+          <h3>Seguridad y Respaldos</h3>
+        </div>
+        <p class="feature-description">Datos encriptados. Respaldos automáticos diarios. Sistema de permisos por roles. Registro de auditoría completo: quién modificó qué y cuándo.</p>
+        <div class="feature-example">
+          <div class="feature-example-title">💡 Ejemplo Práctico:</div>
+          <p>Un colaborador cambia de área. El administrador actualiza su perfil: pierde acceso a tareas del área anterior, gana acceso al área nueva. Control completo desde un panel.</p>
+        </div>
+        <div class="feature-benefits">
+          <div class="benefit-item"><span class="icon">✓</span><span>Encriptación</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Backup automático</span></div>
+          <div class="benefit-item"><span class="icon">✓</span><span>Auditoría completa</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REAL SCENARIOS -->
+  <section class="real-scenarios">
+    <div class="container">
+      <h2 class="section-title fade-in-on-scroll">Casos de Uso Reales</h2>
+      <p class="section-subtitle fade-in-on-scroll">Situaciones concretas donde el sistema marca la diferencia</p>
+      <div class="scenario-cards">
+        <div class="scenario-card scale-in">
+          <div class="scenario-icon">📦</div>
+          <h3>Control de Inventario</h3>
+          <p>Revisiones semanales programadas. El sistema genera la tarea "Revisión stock semanal" cada lunes a las 9:00. El responsable la ve, hace el recuento, sube documentación.</p>
+          <div class="scenario-result">✅ Resultado: Inventarios consistentes. Todo documentado.</div>
+        </div>
+        <div class="scenario-card scale-in">
+          <div class="scenario-icon">💰</div>
+          <h3>Gestión de Pagos</h3>
+          <p>15 proveedores con facturas pendientes. Tarea por cada uno con fecha de vencimiento. Recordatorios automáticos. Al pagar, se sube comprobante.</p>
+          <div class="scenario-result">✅ Resultado: Mejor relación con proveedores. Control de flujo.</div>
+        </div>
+        <div class="scenario-card scale-in">
+          <div class="scenario-icon">🔧</div>
+          <h3>Mantenimiento Programado</h3>
+          <p>Vehículos que necesitan service periódico. Tareas recurrentes cada 3 meses. El responsable agenda turno, lleva el vehículo, sube factura.</p>
+          <div class="scenario-result">✅ Resultado: Prevención de roturas. Documentación completa.</div>
+        </div>
+        <div class="scenario-card scale-in">
+          <div class="scenario-icon">📋</div>
+          <h3>Preparación de Documentación</h3>
+          <p>Documentación mensual para contabilidad. Tarea con checklist: facturas compras, facturas ventas, comprobantes pago. Se va tildando cada ítem.</p>
+          <div class="scenario-result">✅ Resultado: Documentación organizada. Sin apuros.</div>
+        </div>
+        <div class="scenario-card scale-in">
+          <div class="scenario-icon">👔</div>
+          <h3>Incorporación de Personal</h3>
+          <p>Nuevo integrante. Tarea "Onboarding" con checklist: entregar materiales, explicar sistema, dar accesos, capacitación. Proceso estandarizado.</p>
+          <div class="scenario-result">✅ Resultado: Incorporación consistente. Sin olvidos.</div>
+        </div>
+        <div class="scenario-card scale-in">
+          <div class="scenario-icon">📊</div>
+          <h3>Análisis de Productividad</h3>
+          <p>Reunión mensual. Se abre "Reportes": tareas completadas por área, cuellos de botella, distribución de carga. Datos objetivos.</p>
+          <div class="scenario-result">✅ Resultado: Decisiones basadas en datos reales.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAY COMPARISON -->
+  <section class="day-comparison">
+    <div class="container">
+      <h2 class="section-title fade-in-on-scroll">Un Día de Trabajo: Comparación</h2>
+      <p class="section-subtitle fade-in-on-scroll">La misma jornada, dos experiencias completamente diferentes</p>
+      <div class="timeline">
+        <div class="timeline-column without">
+          <h3>😰 Sin Sistema</h3>
+          <div class="timeline-event slide-in-left"><div class="time">8:00 AM</div><p>Escritorio con notas dispersas. No queda claro cuáles son las prioridades.</p><div class="emotion">😵</div></div>
+          <div class="timeline-event slide-in-left"><div class="time">9:00 AM</div><p>¿Qué había que hacer hoy? Revisión de 3 grupos diferentes buscando información.</p><div class="emotion">🤯</div></div>
+          <div class="timeline-event slide-in-left"><div class="time">10:30 AM</div><p>Necesitas saber el estado de algo. Llamadas y mensajes. Esperas por respuestas.</p><div class="emotion">😤</div></div>
+          <div class="timeline-event slide-in-left"><div class="time">12:00 PM</div><p>Te acuerdas de algo urgente que era para hoy. Improvisación apresurada.</p><div class="emotion">😱</div></div>
+          <div class="timeline-event slide-in-left"><div class="time">3:00 PM</div><p>Problema con un proveedor por un pago que creías realizado. Nadie te avisó.</p><div class="emotion">😓</div></div>
+          <div class="timeline-event slide-in-left"><div class="time">6:00 PM</div><p>Fin del día. Salís estresado, sin certeza de lo logrado.</p><div class="emotion">😫</div></div>
+        </div>
+        <div class="timeline-column with">
+          <h3>😎 Con Sistema</h3>
+          <div class="timeline-event slide-in-right"><div class="time">8:00 AM</div><p>Abrís la app. Lista ordenada por prioridad y horario. 5 tareas claras para hoy.</p><div class="emotion">✅</div></div>
+          <div class="timeline-event slide-in-right"><div class="time">9:00 AM</div><p>Toda la información necesaria está en cada tarea. Trabajás enfocado.</p><div class="emotion">🎯</div></div>
+          <div class="timeline-event slide-in-right"><div class="time">10:30 AM</div><p>Abrís la app. Ves que Carlos completó el pedido a las 9:15 AM. Información instantánea.</p><div class="emotion">😌</div></div>
+          <div class="timeline-event slide-in-right"><div class="time">12:00 PM</div><p>Notificación: "Recordatorio: Informe mensual vence hoy a las 17:00". Lo completás tranquilo.</p><div class="emotion">👍</div></div>
+          <div class="timeline-event slide-in-right"><div class="time">3:00 PM</div><p>El pago al proveedor estaba asignado a María. Ella lo completó ayer y subió comprobante.</p><div class="emotion">🤝</div></div>
+          <div class="timeline-event slide-in-right"><div class="time">6:00 PM</div><p>Fin del día productivo. Completaste 4 de 5 tareas. La pendiente ya está agendada.</p><div class="emotion">😊</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK EXAMPLE -->
+  <section class="task-example">
+    <div class="container">
+      <h2 class="section-title fade-in-on-scroll">Caso Real: La Tarea Crítica</h2>
+      <p class="section-subtitle fade-in-on-scroll">Cómo una tarea bien gestionada evita problemas costosos</p>
+      <div class="example-comparison">
+        <div class="example-side bad slide-in-left">
+          <div class="example-badge">❌ SIN SISTEMA</div>
+          <h3>El Problema Evitable</h3>
+          <div class="example-story">
+            <p><strong>Lunes 10:00 AM:</strong> Llamada: "Renovar seguro del vehículo, vence el viernes 15."</p>
+            <p><strong>Lunes 10:05 AM:</strong> Anotación en papel: "Seguro vehículo - viernes". Queda en el escritorio.</p>
+            <p><strong>Martes a Jueves:</strong> Días agitados. El papel queda tapado.</p>
+            <p><strong>Viernes 15 5:00 PM:</strong> Fin de jornada. El seguro venció. No hubo recordatorio.</p>
+            <p><strong>Lunes 18:</strong> El vehículo tiene un percance. "La póliza venció. Sin cobertura."</p>
+          </div>
+          <div class="example-outcome">💸 Resultado: Gastos no presupuestados. Semanas de complicaciones.</div>
+        </div>
+        <div class="example-side good slide-in-right">
+          <div class="example-badge">✅ CON SISTEMA</div>
+          <h3>La Prevención Efectiva</h3>
+          <div class="example-story">
+            <p><strong>Lunes 10:00 AM:</strong> Llamada: "Renovar seguro del vehículo, vence el viernes 15."</p>
+            <p><strong>Lunes 10:02 AM:</strong> Tarea en la app: "Renovar seguro ABC123", fecha viernes 15 a las 10:00, prioridad ALTA.</p>
+            <p><strong>Martes a Miércoles:</strong> Trabajo normal. El sistema monitorea.</p>
+            <p><strong>Jueves 10:00 AM:</strong> Notificación: "🔴 'Renovar seguro' vence mañana a las 10:00".</p>
+            <p><strong>Jueves 11:00 AM:</strong> Renovación de póliza, comprobante subido, tarea completada.</p>
+          </div>
+          <div class="example-outcome">✅ Resultado: Seguro renovado. Cobertura continua. Costos evitados.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALLATION -->
+  <section class="install-guide" id="install">
+    <div class="container">
+      <h2 class="section-title fade-in-on-scroll">📲 Instalación en 3 Minutos</h2>
+      <p class="section-subtitle fade-in-on-scroll">Sin descargar de tiendas de apps. Directo desde el navegador.</p>
+      
+      <div class="app-url-box scale-in">
+        <p>🌐 <strong>Dirección de la aplicación:</strong></p>
+        <a href="https://app.errecalde.com.ar" class="app-url" target="_blank">app.errecalde.com.ar</a>
+        <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.9;">Abrí este enlace en el navegador de tu celular para comenzar</p>
+      </div>
+
+      <div class="platform-tabs">
+        <div class="platform-tab active" onclick="showPlatform('android')">📱 Android</div>
+        <div class="platform-tab" onclick="showPlatform('ios')">🍎 iPhone / iPad</div>
+        <div class="platform-tab" onclick="showPlatform('desktop')">💻 Computadora</div>
+      </div>
+
+      <div class="platform-content active" id="android">
+        <div class="steps">
+          <div class="step scale-in">
+            <div class="step-number">1</div>
+            <h3>Abre Chrome en tu celular</h3>
+            <p>Importante: debe ser <strong>Google Chrome</strong>. Ingresa a: <strong>app.errecalde.com.ar</strong></p>
+            <div class="step-image">🌐</div>
+          </div>
+          <div class="step scale-in">
+            <div class="step-number">2</div>
+            <h3>Menú (⋮) → "Instalar aplicación"</h3>
+            <p>Toca los <strong>tres puntos</strong> arriba a la derecha, luego <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla de inicio"</strong>.</p>
+            <div class="step-image">📲</div>
+          </div>
+          <div class="step scale-in">
+            <div class="step-number">3</div>
+            <h3>¡Listo! Abre desde pantalla principal</h3>
+            <p>El ícono de Errecalde aparecerá entre tus apps. Funciona como cualquier aplicación.</p>
+            <div class="step-image">✅</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="platform-content" id="ios">
+        <div class="steps">
+          <div class="step scale-in">
+            <div class="step-number">1</div>
+            <h3>Abre Safari en tu iPhone/iPad</h3>
+            <p><strong>Importante:</strong> debe ser <strong>Safari</strong>. Ingresa a: <strong>app.errecalde.com.ar</strong></p>
+            <div class="step-image">🧭</div>
+          </div>
+          <div class="step scale-in">
+            <div class="step-number">2</div>
+            <h3>Toca "Compartir" (📤) → "Agregar a inicio"</h3>
+            <p>Busca el botón compartir (cuadrado con flecha), desplázate y selecciona <strong>"Agregar a pantalla de inicio"</strong>.</p>
+            <div class="step-image">📤</div>
+          </div>
+          <div class="step scale-in">
+            <div class="step-number">3</div>
+            <h3>Confirma y ¡listo!</h3>
+            <p>Toca <strong>"Agregar"</strong>. El ícono aparecerá en tu pantalla principal como cualquier app.</p>
+            <div class="step-image">✅</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="platform-content" id="desktop">
+        <div class="steps">
+          <div class="step scale-in">
+            <div class="step-number">1</div>
+            <h3>Abre Chrome o Microsoft Edge</h3>
+            <p>Ingresa a <strong>app.errecalde.com.ar</strong> desde tu navegador de escritorio.</p>
+            <div class="step-image">💻</div>
+          </div>
+          <div class="step scale-in">
+            <div class="step-number">2</div>
+            <h3>Click en el ícono de instalación</h3>
+            <p>Busca el ícono <strong>(+)</strong> o <strong>⊕</strong> en la barra de direcciones (lado derecho).</p>
+            <div class="step-image">⬇️</div>
+          </div>
+          <div class="step scale-in">
+            <div class="step-number">3</div>
+            <h3>Accede desde tu escritorio</h3>
+            <p>Se instala como un programa. Búscala en el <strong>menú de inicio</strong> o en el escritorio.</p>
+            <div class="step-image">✅</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq">
+    <div class="container">
+      <h2 class="section-title fade-in-on-scroll">Preguntas Frecuentes</h2>
+      <div class="faq-list">
+        <div class="faq-item scale-in" onclick="toggleFaq(this)">
+          <div class="faq-question">¿Necesito descargar algo de la tienda de apps?<span class="faq-toggle">▼</span></div>
+          <div class="faq-answer"><strong>No.</strong> Es una Progressive Web App (PWA). Se instala directamente desde el navegador ingresando a <strong>app.errecalde.com.ar</strong>. Se actualiza automáticamente.</div>
+        </div>
+        <div class="faq-item scale-in" onclick="toggleFaq(this)">
+          <div class="faq-question">¿Funciona sin conexión a internet?<span class="faq-toggle">▼</span></div>
+          <div class="faq-answer"><strong>Sí.</strong> Puedes ver tus tareas y datos guardados sin conexión. Al recuperar internet, todo se sincroniza automáticamente.</div>
+        </div>
+        <div class="faq-item scale-in" onclick="toggleFaq(this)">
+          <div class="faq-question">¿Es difícil de usar?<span class="faq-toggle">▼</span></div>
+          <div class="faq-answer"><strong>Para nada.</strong> Si usas WhatsApp, puedes usar este sistema. La interface es intuitiva y está diseñada para usar con una sola mano.</div>
+        </div>
+        <div class="faq-item scale-in" onclick="toggleFaq(this)">
+          <div class="faq-question">¿Cuánto espacio ocupa?<span class="faq-toggle">▼</span></div>
+          <div class="faq-answer"><strong>Muy poco</strong>, aproximadamente 5-10 MB. Mucho menos que apps tradicionales.</div>
+        </div>
+        <div class="faq-item scale-in" onclick="toggleFaq(this)">
+          <div class="faq-question">¿Puedo usarla en varios dispositivos?<span class="faq-toggle">▼</span></div>
+          <div class="faq-answer"><strong>Sí</strong>, en celular, tablet y computadora. Tus datos se sincronizan automáticamente entre todos.</div>
+        </div>
+        <div class="faq-item scale-in" onclick="toggleFaq(this)">
+          <div class="faq-question">¿Cómo me registro / obtengo acceso?<span class="faq-toggle">▼</span></div>
+          <div class="faq-answer">El acceso se obtiene mediante una <strong>invitación</strong> enviada por un administrador o supervisor. No es posible registrarse sin invitación.</div>
+        </div>
+        <div class="faq-item scale-in" onclick="toggleFaq(this)">
+          <div class="faq-question">¿Qué roles existen en el sistema?<span class="faq-toggle">▼</span></div>
+          <div class="faq-answer">Hay 5 niveles: <strong>Master</strong> (acceso total), <strong>Manager</strong> (gestión de equipos), <strong>Gerente</strong> (supervisión de áreas), <strong>Supervisor</strong> (coordinación) y <strong>Operador</strong> (ejecución).</div>
+        </div>
+        <div class="faq-item scale-in" onclick="toggleFaq(this)">
+          <div class="faq-question">¿Mis datos están seguros?<span class="faq-toggle">▼</span></div>
+          <div class="faq-answer"><strong>Sí.</strong> Los datos están encriptados y con respaldos automáticos diarios. Solo personas autorizadas pueden acceder según su rol.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="cta-final">
+    <div class="container">
+      <h2 class="fade-in-on-scroll">¿Listo para organizarte?</h2>
+      <p class="fade-in-on-scroll">Accede ahora y empieza a gestionar tus tareas de forma eficiente. Tu equipo te lo agradecerá.</p>
+      <a href="https://app.errecalde.com.ar" class="cta-button scale-in">🚀 Ir a la Aplicación</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <img src="logo-errecalde@2x.png" alt="Errecalde Distribución" class="footer-logo">
+      <p><strong>Errecalde Distribución</strong></p>
+      <p>Sistema interno de gestión empresarial</p>
+      <p style="margin-top: 2rem; font-size: 0.9rem;">© 2025 Errecalde Distribución. Uso interno.</p>
+      <div class="footer-links">
+        <a href="https://app.errecalde.com.ar">📱 Ir a la App</a>
+        <a href="mailto:soporte@errecalde.com">✉️ Soporte Técnico</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function showPlatform(platform) {
+      document.querySelectorAll('.platform-tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.platform-content').forEach(content => content.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById(platform).classList.add('active');
+    }
+
+    function toggleFaq(element) {
+      document.querySelectorAll('.faq-item.active').forEach(item => {
+        if (item !== element) item.classList.remove('active');
+      });
+      element.classList.toggle('active');
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -100px 0px' });
+
+    document.querySelectorAll('.fade-in-on-scroll, .slide-in-left, .slide-in-right, .scale-in').forEach(el => observer.observe(el));
+
+    const header = document.getElementById('sticky-header');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > window.innerHeight * 0.8) {
+        header.classList.add('visible');
+      } else {
+        header.classList.remove('visible');
+      }
+    });
+  </script>
+</body>
+</html>
